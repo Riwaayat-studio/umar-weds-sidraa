@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Royal Wedding - Umar & Sidra</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,400&family=Montserrat:wght@300;400;600&family=Reem+Kufi:wght@500&display=swap" rel="stylesheet">
+    
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+        html, body { overflow-x: hidden; background-color: #FAF6EE; color: #3D352E; font-family: 'Montserrat', sans-serif; scroll-behavior: smooth; }
+
+        /* Floating Audio Control */
+        .music-control { position: fixed; bottom: 30px; right: 30px; z-index: 100; background: #FAF6EE; border: 2px solid #C5A059; border-radius: 50%; width: 55px; height: 55px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 10px 30px rgba(197,160,89,0.3); font-size: 1.3rem; color: #C5A059; transition: all 0.3s; }
+
+        /* CINEMATIC BACKGROUND SCENERY (Pillars & Palace Garden Layer) */
+        .cinematic-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; opacity: 0.18; background-image: radial-gradient(circle at center, transparent 10%, #FAF6EE 90%); }
+        .pillar { position: fixed; bottom: 0; width: 160px; height: 90vh; background: linear-gradient(to right, #EFECE4, #FFF, #D8D3C5); border-radius: 10px 10px 0 0; box-shadow: inset 0 0 20px rgba(0,0,0,0.05), 10px 0 30px rgba(0,0,0,0.03); z-index: -2; }
+        .pillar-left { left: -40px; transform: rotate(1deg); }
+        .pillar-right { right: -40px; transform: rotate(-1deg); }
+        .arch-overlay { position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 110%; height: 40vh; background: radial-gradient(ellipse at top, rgba(197,160,89,0.15), transparent 70%); z-index: -2; }
+
+        /* 1. REAL 3D ENVELOPE UNIFORM INTRO */
+        #envelope-container { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; background: #EFECE4; display: flex; align-items: center; justify-content: center; z-index: 99; perspective: 1500px; transition: all 1.2s cubic-bezier(0.76, 0, 0.24, 1); background-image: radial-gradient(#FAF6EE 30%, #EFECE4 100%); }
+        .envelope { position: relative; width: 360px; height: 260px; background: #F4EFE6; box-shadow: 0 40px 80px rgba(138,123,98,0.35); border-radius: 0 0 8px 8px; border: 1px solid #E4DDD0; transform-style: preserve-3d; }
+        .flap-top { position: absolute; top: 0; left: 0; width: 0; height: 0; border-left: 180px solid transparent; border-right: 180px solid transparent; border-top: 140px solid #E8E2D5; transform-origin: top; z-index: 4; transition: transform 0.8s ease-in-out; }
+        .flap-left { position: absolute; bottom: 0; left: 0; width: 0; height: 0; border-top: 130px solid transparent; border-bottom: 130px solid transparent; border-left: 190px solid #EFECE4; z-index: 3; }
+        .flap-right { position: absolute; bottom: 0; right: 0; width: 0; height: 0; border-top: 130px solid transparent; border-bottom: 130px solid transparent; border-right: 190px solid #EFECE4; z-index: 3; }
+        .envelope-text-front { position: absolute; top: -60px; width: 100%; text-align: center; font-family: 'Playfair Display', serif; font-size: 0.9rem; letter-spacing: 3px; color: #8A7B62; z-index: 5; }
+        
+        .wax-seal { position: absolute; top: 110px; left: 135px; width: 90px; height: 90px; background: radial-gradient(#E5C158, #B8932B); border-radius: 50%; z-index: 5; border: 4px double #FAF6EE; box-shadow: 0 12px 30px rgba(184,147,43,0.4); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .wax-seal::before { content: '⚜'; font-size: 2.2rem; color: #FAF6EE; }
+        .open-top-flap { transform: rotateX(180deg) translateY(-10px); z-index: 1; }
+        .envelope-exit { transform: translateY(100vh) scale(0.8); opacity: 0; pointer-events: none; }
+
+        /* 2. MAIN SCROLLABLE SECTIONS */
+        #main-scroll-content { opacity: 0; display: none; transition: opacity 1.5s ease; width: 100%; }
+        .canvas-section { min-height: 100vh; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120px 20px; text-align: center; position: relative; }
+        
+        /* THE DYNAMIC FADE-IN SLIDE ENGINE */
+        .elegant-fade-reveal { opacity: 0; transform: translateY(60px); transition: opacity 1.8s cubic-bezier(0.215, 0.610, 0.355, 1), transform 1.8s cubic-bezier(0.215, 0.610, 0.355, 1); }
+        .elegant-fade-reveal.activated { opacity: 1; transform: translateY(0); }
+
+        /* CLASSIC BOLD ELEGANT TYPOGRAPHY FOR COUPLE NAME */
+        .couple-title-bold { font-family: 'Playfair Display', serif; font-size: 5.5rem; font-weight: 800; color: #3D352E; letter-spacing: -1px; margin: 20px 0; line-height: 1.1; text-shadow: 0 10px 20px rgba(0,0,0,0.02); }
+        .couple-title-bold span { font-family: 'Great Vibes', cursive; font-size: 4.5rem; color: #B8932B; display: block; font-weight: 400; margin: 10px 0; }
+        
+        .arabic-banner { font-family: 'Reem Kufi', sans-serif; font-size: 1.8rem; color: #C5A059; margin-bottom: 15px; }
+        .luxury-line { width: 180px; height: 1px; background: linear-gradient(to right, transparent, #C5A059, transparent); margin: 30px auto; }
+        .readable-text-sub { font-size: 0.95rem; font-weight: 300; line-height: 2; color: #6E6557; max-width: 550px; letter-spacing: 0.5px; }
+
+        /* PREMIUM CANVAS SCRATCH UNIT */
+        .scratch-card-box { position: relative; width: 340px; height: 200px; margin: 40px auto 0 auto; box-shadow: 0 25px 60px rgba(138,123,98,0.2); border-radius: 12px; overflow: hidden; border: 1px solid #C5A059; }
+        .scratch-base { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 25px; background: #FFF; }
+        .scratch-date-txt { font-family: 'Playfair Display', serif; font-size: 2.6rem; font-weight: 800; color: #B8932B; }
+        .scratch-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 2; touch-action: none; cursor: crosshair; }
+
+        /* DOLD ELEGANT COUNTDOWN TIMER CLOCK */
+        .timer-headline { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; color: #3D352E; margin-bottom: 40px; }
+        .timer-grid { display: flex; gap: 20px; justify-content: center; }
+        .timer-node { background: #FFF; border: 1px solid rgba(197,160,89,0.25); width: 90px; height: 100px; border-radius: 8px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(0,0,0,0.03); }
+        .timer-node-num { font-family: 'Playfair Display', serif; font-size: 2.4rem; font-weight: 800; color: #B8932B; }
+        .timer-node-lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 2px; color: #8A7B62; margin-top: 5px; font-weight: 600; }
+
+        /* ITINERARY DESIGN CARDS */
+        .event-card-luxury { background: #FFF; padding: 45px 35px; border-radius: 16px; border: 1px solid rgba(197,160,89,0.15); box-shadow: 0 20px 50px rgba(138,123,98,0.06); margin-bottom: 40px; max-width: 500px; width: 100%; }
+        .event-card-name { font-family: 'Playfair Display', serif; font-size: 1.6rem; font-weight: 700; color: #3D352E; margin-bottom: 12px; }
+        .btn-gps-route { display: inline-block; background-color: #3D352E; color: #FAF6EE; padding: 12px 35px; text-decoration: none; font-weight: 600; border-radius: 30px; margin-top: 20px; font-size: 0.8rem; letter-spacing: 2px; text-transform: uppercase; transition: all 0.3s; }
+        .btn-gps-route:hover { background-color: #B8932B; transform: translateY(-2px); }
+
+        /* RSVP BOX */
+        .rsvp-container-box { background: #FFF; padding: 50px 35px; border-radius: 16px; border: 1px solid #E4DDD0; box-shadow: 0 30px 60px rgba(138,123,98,0.1); width: 100%; max-width: 500px; text-align: left; }
+        .rsvp-container-box h2 { font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 700; text-align: center; color: #3D352E; margin-bottom: 35px; }
+        .field-group { margin-bottom: 25px; }
+        .field-group label { display: block; font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 2px; color: #8A7B62; margin-bottom: 8px; }
+        .input-element { width: 100%; padding: 15px; background: #FAF6EE; border: 1px solid #E4DDD0; border-radius: 8px; font-family: 'Montserrat', sans-serif; font-size: 0.9rem; color: #3D352E; outline: none; }
+        .submit-btn { width: 100%; background: #3D352E; color: #FAF6EE; padding: 16px; border: none; border-radius: 8px; font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: bold; cursor: pointer; letter-spacing: 1px; transition: all 0.3s; }
+        .submit-btn:hover { background: #B8932B; }
+    </style>
+</head>
+<body>
+
+    <audio id="wedding-audio" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" type="audio/mpeg">
+    </audio>
+    <div class="music-control" id="music-btn" onclick="handleMusicControl()">⏸</div>
+
+    <div class="cinematic-bg"></div>
+    <div class="pillar pillar-left"></div>
+    <div class="pillar pillar-right"></div>
+    <div class="arch-overlay"></div>
+
+    <div id="envelope-container">
+        <div class="envelope-text-front">
+            <p class="arabic-banner" style="font-size:1.4rem; color:#8A7B62;">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+            <p style="text-transform:uppercase; font-size:0.75rem; letter-spacing:2px; font-weight:600;">The Royal Invitation</p>
+        </div>
+        <div class="envelope" id="envelope-box">
+            <div class="flap-top" id="top-flap"></div>
+            <div class="flap-left"></div>
+            <div class="flap-right"></div>
+            <div class="wax-seal" onclick="openCinematicEnvelope()"></div>
+        </div>
+    </div>
+
+    <div id="main-scroll-content">
+        
+        <section class="canvas-section">
+            <div class="elegant-fade-reveal">
+                <p class="arabic-banner">بِسْمِ اللهِ الرَّحْمٰنِ الرَّحِيْمِ</p>
+                <div class="luxury-line"></div>
+                
+                <h1 class="couple-title-bold">Umar <span>&</span> Sidra</h1>
+                
+                <p class="readable-text-sub">
+                    Under the celestial blessings of the Almighty, we honorably request your gracious presence to witness the sacred union of our children.
+                    <br><br>
+                    Son of <strong>Mr. Ismail Farooq & Mrs. Afiya Farooq</strong>
+                    <br>
+                    &
+                    <br>
+                    Daughter of <strong>Mr. Aftab Khan & Mrs. Sumaiya Khan</strong>
+                </p>
+            </div>
+        </section>
+
+        <section class="canvas-section">
+            <div class="elegant-fade-reveal" style="width:100%;">
+                <h2 class="timer-headline">Reveal Our Holy Date</h2>
+                <p style="font-size:0.85rem; font-style:italic; color:#6E6557; margin-bottom:30px;">Rub/Scratch across the golden shield below with your fingers.</p>
+                
+                <div class="scratch-card-box">
+                    <div class="scratch-base">
+                        <div style="text-align:center;">
+                            <div class="scratch-date-txt">18</div>
+                            <p style="font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; color:#8A7B62;">Dec 2026</p>
+                        </div>
+                        <div style="width:1px; height:60px; background:rgba(0,0,0,0.1);"></div>
+                        <div style="text-align:center;">
+                            <div class="scratch-date-txt" style="font-size:2rem; font-weight:600; margin-top:5px;">Friday</div>
+                            <p style="font-size:0.7rem; text-transform:uppercase; letter-spacing:2px; color:#8A7B62;">Nikah Day</p>
+                        </div>
+                    </div>
+                    <canvas id="scratchLayer" class="scratch-canvas" width="340" height="200"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section class="canvas-section">
+            <div class="elegant-fade-reveal">
+                <h2 class="timer-headline">Counting Down to the Moments</h2>
+                <div class="timer-grid">
+                    <div class="timer-node"><div class="timer-node-num" id="days-node">00</div><div class="timer-node-lbl">Days</div></div>
+                    <div class="timer-node"><div class="timer-node-num" id="hours-node">00</div><div class="timer-node-lbl">Hrs</div></div>
+                    <div class="timer-node"><div class="timer-node-num" id="mins-node">00</div><div class="timer-node-lbl">Mins</div></div>
+                    <div class="timer-node"><div class="timer-node-num" id="secs-node">00</div><div class="timer-node-lbl">Secs</div></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="canvas-section">
+            <div class="elegant-fade-reveal" style="display:flex; flex-direction:column; align-items:center; width:100%;">
+                <h2 class="timer-headline" style="margin-bottom:50px;">The Wedding Itinerary</h2>
+                
+                <div class="event-card-luxury">
+                    <div class="event-card-name">The Haldi Ceremony</div>
+                    <p style="font-size: 0.9rem; color:#8A7B62; margin-bottom:10px; font-weight:600;">December 15, 2026 | 8:00 PM Onwards</p>
+                    <p class="readable-text-sub" style="font-size:0.85rem; margin:0 auto;">Grand Imperial Lawn, Hazratganj, Lucknow</p>
+                    <a href="https://maps.google.com" target="_blank" class="btn-gps-route">📍 View Map Route</a>
+                </div>
+
+                <div class="event-card-luxury">
+                    <div class="event-card-name">The Sacred Nikah</div>
+                    <p style="font-size: 0.9rem; color:#8A7B62; margin-bottom:10px; font-weight:600;">December 18, 2026 | 8:00 PM Onwards</p>
+                    <p class="readable-text-sub" style="font-size:0.85rem; margin:0 auto;">Grand Imperial Lawn, Hazratganj, Lucknow</p>
+                    <a href="https://maps.google.com" target="_blank" class="btn-gps-route">📍 View Map Route</a>
+                </div>
+
+                <div class="event-card-luxury">
+                    <div class="event-card-name">The Grand Reception</div>
+                    <p style="font-size: 0.9rem; color:#8A7B62; margin-bottom:10px; font-weight:600;">December 20, 2026 | 7:30 PM Onwards</p>
+                    <p class="readable-text-sub" style="font-size:0.85rem; margin:0 auto;">Grand Imperial Lawn, Hazratganj, Lucknow</p>
+                    <a href="https://maps.google.com" target="_blank" class="btn-gps-route">📍 View Map Route</a>
+                </div>
+            </div>
+        </section>
+
+        <section class="canvas-section" style="padding-bottom: 140px;">
+            <div class="elegant-fade-reveal rsvp-container-box">
+                <h2>Confirm Attendance</h2>
+                <form id="rsvpMainForm">
+                    <div class="field-group">
+                        <label>Your Full Name</label>
+                        <input type="text" id="g-name" class="input-element" placeholder="Enter guest full name" required>
+                    </div>
+                    <div class="field-group">
+                        <label>Will You Attend?</label>
+                        <div style="display:flex; gap:20px; margin-top:5px;">
+                            <label style="display:flex; align-items:center; gap:6px; font-size:0.9rem;"><input type="radio" name="status" value="Yes" checked> Joyfully Accept</label>
+                            <label style="display:flex; align-items:center; gap:6px; font-size:0.9rem;"><input type="radio" name="status" value="No"> Decline with Regret</label>
+                        </div>
+                    </div>
+                    <button type="submit" class="submit-btn">Send Confirmation</button>
+                </form>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const audio = document.getElementById("wedding-audio");
+        const mBtn = document.getElementById("music-btn");
+        
+        // WEB AUDIO API ENGINE FOR RUNTIME DYNAMIC SFX SYNTHESIS (Zero External File Cost)
+        let audioCtx = null;
+        function initSFXEngine() {
+            if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+        }
+
+        function playScratchSFX() {
+            if (!audioCtx) return;
+            // Synthesize low white noise burst for real cardboard scratching audio depth
+            let bufferSize = audioCtx.sampleRate * 0.05,
+                buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate),
+                data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) { data[i] = Math.random() * 2 - 1; }
+            let noise = audioCtx.createBufferSource();
+            noise.buffer = buffer;
+            let filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = 1000;
+            let gain = audioCtx.createGain();
+            gain.gain.setValueAtTime(0.04, audioCtx.currentTime); // Subtle sound volume
+            noise.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
+            noise.start();
+        }
+
+        function playScrollSwooshSFX() {
+            if (!audioCtx) return;
+            // Synthesize a very soft pure sine sweep frequency swoosh sound for scrolling depth
+            let osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+            osc.type = 'sine'; osc.frequency.setValueAtTime(150, audioCtx.currentTime);
+            osc.frequency.exponentialRampToValueAtTime(300, audioCtx.currentTime + 0.15);
+            gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.15);
+            osc.connect(gain); gain.connect(audioCtx.destination); osc.start(); osc.stop(audioCtx.currentTime + 0.15);
+        }
+
+        function handleMusicControl() {
+            if (audio.paused) { audio.play(); mBtn.innerText = "🎵"; }
+            else { audio.pause(); mBtn.innerText = "⏸"; }
+        }
+
+        function openCinematicEnvelope() {
+            initSFXEngine();
+            document.getElementById("top-flap").classList.add("open-top-flap");
+            audio.play().catch(e => console.log("Engine init alert handled"));
+            mBtn.innerText = "🎵";
+
+            setTimeout(() => {
+                document.getElementById("envelope-container").classList.add("envelope-exit");
+                const mainArea = document.getElementById("main-scroll-content");
+                mainArea.style.display = "block";
+                setTimeout(() => { mainArea.style.opacity = "1"; initPremiumScratch(); startLiveClockLoop(); }, 300);
+            }, 800);
+        }
+
+        function initPremiumScratch() {
+            const cvs = document.getElementById("scratchLayer");
+            const ctx = cvs.getContext("2d");
+            ctx.fillStyle = "#C5A059"; ctx.fillRect(0, 0, cvs.width, cvs.height);
+            ctx.fillStyle = "#FAF6EE"; ctx.font = "600 12px Montserrat"; ctx.textAlign = "center";
+            ctx.fillText("✨ SCRATCH SHIELD WITH LOVE ✨", cvs.width/2, cvs.height/2 + 5);
+
+            let drawing = false;
+            let lastPlay = 0;
+            function rub(x, y) {
+                ctx.globalCompositeOperation = "destination-out";
+                ctx.beginPath(); ctx.arc(x, y, 28, 0, Math.PI * 2); ctx.fill();
+                
+                // Throttle the audio burst generation rate during a
